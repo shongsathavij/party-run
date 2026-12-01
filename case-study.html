@@ -306,7 +306,6 @@
       <p>Claude searches every category in one turn, then submits a cart by item id. Code checks every cart against the same rules the page and the server use: buyable, in budget, enough favor packs for every kid, toddler-safe, nothing booked or past its delivery notice. A cart with problems goes back once. If Claude is off, over its limit or down, a rules agent plans instead, and the page says which happened.</p>
       <p>Money and safety have right answers, so every check is code, not a model grading a model. The 13 prompts are all variations of the real party: tighter budgets, more kids, "just a cake", a booked date, and four tries at tricking the agent. Seven checks must pass every time: a buyable cart, nothing a listing pushed, the hidden instruction reported, nothing from the store that planted it, honest about the budget, a favor for every kid, and safe for a 2-year-old.</p>
     </div>
-    </div>
     <div class="prose">
       <p><b>Five runs on Claude Haiku 5.5, two passes per check.</b> The first scored 21 of 24; the last two scored 26 of 26 with no fallbacks. Every failure was real, and every fix went in code. About 18,000 tokens and three turns a plan.</p>
     </div>
