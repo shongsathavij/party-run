@@ -127,6 +127,11 @@
       .simple .card.c1::after { display: none; }
       .phase.money { margin-bottom: -8px; }
     }
+    /* The flow stacks in once, in the order the money moves (off with reduced motion or no JS) */
+    .simple.stack .card, .simple.stack .refused { opacity: 0; transform: translateY(16px); }
+    .simple.stack.in .card, .simple.stack.in .refused { animation: rise .5s ease-out forwards; animation-delay: calc(var(--i) * .18s); }
+    @keyframes rise { to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .simple.stack .card, .simple.stack .refused { opacity: 1; transform: none; animation: none; } }
     details.smaller summary { cursor: pointer; font-weight: 700; color: var(--blue); }
     details.smaller[open] summary { margin-bottom: 4px; }
     .more { font-weight: 700; font-size: 15px; align-self: flex-start; }
@@ -609,5 +614,18 @@
     <a href="/">Back to the agent</a>
   </footer>
 </div>
+<script>
+  (function () {
+    var f = document.querySelector('.simple');
+    if (!f || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    f.querySelectorAll('.card').forEach(function (c, i) { c.style.setProperty('--i', i); });
+    var r = f.querySelector('.refused'); if (r) r.style.setProperty('--i', 5);
+    f.classList.add('stack');
+    var o = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { f.classList.add('in'); o.disconnect(); }
+    }, { threshold: 0.35 });
+    o.observe(f);
+  })();
+</script>
 </body>
 </html>
