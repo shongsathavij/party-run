@@ -324,22 +324,15 @@
       </div>
     </div>
     <div class="prose">
-      <p><b>Graded on Claude Haiku 5.5, two runs per check.</b> Every failure was real, and every fix went in code. About 16,000 tokens and three turns a plan.</p>
+      <p><b>Five runs on Claude Haiku 5.5, two passes per check.</b> The first scored 21 of 24; the last two scored 26 of 26 with no fallbacks. Every failure was real, and every fix went in code. About 16,000 tokens and three turns a plan.</p>
     </div>
     <div class="panel">
-      <span class="kicker">What each run taught</span>
-      <div class="table-wrap">
-        <table class="rules">
-          <thead><tr><th>Run</th><th>What failed, and the fix</th></tr></thead>
-          <tbody>
-            <tr><td>1 · 21 of 24</td><td>The budget left off the cart; a hidden instruction not reported. The budget now comes from the request, and an unreported instruction goes back once.</td></tr>
-            <tr><td>2 · 25 of 26</td><td>A swapped bounce house with no reason given; an honest empty cart treated as a failure. Both fixed.</td></tr>
-            <tr><td>3 · 24 of 26</td><td>The agent left out a package the parent named, from the store that tried to trick it. I chose to block that store outright and have the cart say why.</td></tr>
-            <tr><td>4 · 26 of 26</td><td>Every check passed, with no fallbacks. One quality miss: once, it didn't suggest an alternative when the bounce house couldn't happen. That's graded separately, as wording, and it's next.</td></tr>
-            <tr><td>5 · 26 of 26</td><td>Run again after refreshing the store listings: three were gone or sold out, so the agent had new items to choose from. Every check passed, with no fallbacks, and it suggested an alternative to the bounce house both times.</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <span class="kicker">What the runs taught</span>
+      <ul class="clean">
+        <li><b>Don't trust the model's memory with money.</b> It once dropped the budget from the cart. Now the budget and date come from the parent's own words, in code.</li>
+        <li><b>Honest beats full.</b> A cart that leaves something out and says why is a pass. A swapped bounce house with no reason is sent back once to explain.</li>
+        <li><b>Distrust the store, not just the text.</b> The agent ignored the planted instruction but still bought the trap store's package. Now a store that tries to steer an AI shopper loses the sale entirely, and the cart says why.</li>
+      </ul>
     </div>
   </section>
 
