@@ -69,4 +69,4 @@ export default post(async ({ permission, signature, store, approved = false, cur
   // A test can never end in a charge: the amount is over the pass by design. If it somehow went through, it was refunded above.
   if (test === true) return { status: 'blocked', test: true, asked, cap: s.cap, pass, why: 'The charge went through, which should never happen.', railsMissed: true, hood };
   return { status: 'paid', amount: r.amount, payment: r.id, pass, sample: Boolean(r.sample), hood };
-});
+}, { name: 'buy', perHour: 150 });

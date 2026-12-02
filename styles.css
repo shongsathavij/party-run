@@ -14,7 +14,7 @@
   --mint: #B8E6CF;
   --ok: #1E7A4C;
   --warn: #C2321F;
-  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --serif: 'Inter Tight', system-ui, sans-serif; /* no serif anywhere; kept as a name for old rules */
   --sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
@@ -255,7 +255,7 @@ button { font: inherit; color: inherit; }
 .success { max-width: 640px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .success .back { align-self: flex-start; }
 .success .receipt { width: 100%; text-align: left; margin-top: 18px; }
-.success-title { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(48px, 12vw, 76px); line-height: 1; margin: 6px 0 0; outline: none; opacity: 0; animation: rise .5s ease-out var(--done, 0ms) forwards; }
+.success-title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 12vw, 76px); line-height: 1; margin: 6px 0 0; outline: none; opacity: 0; animation: rise .5s ease-out var(--done, 0ms) forwards; }
 .success-sub { margin: 0; font-size: 17px; max-width: 30ch; opacity: 0; animation: rise .5s ease-out calc(var(--done, 0ms) + 120ms) forwards; }
 .success-acts:empty { display: none; }
 .tower-wrap { position: relative; padding-top: 24px; }

@@ -119,10 +119,11 @@ export async function charge({ token, amount, store, permId, description }) {
   }
 }
 
-export async function refund({ paymentIntent }) {
+export async function refund({ paymentIntent, permIds = [] }) {
   if (!stripeKey() || paymentIntent.startsWith('pi_sample_')) return { id: `re_sample_${randomUUID().slice(0, 8)}`, sample: true };
   const pi = await call(`/v1/payment_intents/${encodeURIComponent(paymentIntent)}`, null, { method: 'GET' });
   if (pi.metadata?.app !== 'party-run') throw new Error("That payment isn't one of Party Run's.");
+  if (!permIds.includes(pi.metadata?.permission)) throw new Error('That payment wasn’t made under your permission, so it can’t be refunded here.');
   const r = await call('/v1/refunds', { payment_intent: paymentIntent }, { idem: `refund:${paymentIntent}` });
   return { id: r.id, amount: r.amount, sample: false };
 }

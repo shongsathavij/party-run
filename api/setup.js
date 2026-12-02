@@ -6,4 +6,4 @@ import { post } from './_lib/http.js';
 export default post(async () => {
   const w = await saveCard();
   return { wallet: w };
-});
+}, { name: 'setup', perHour: 20 });
