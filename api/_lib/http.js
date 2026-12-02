@@ -2,7 +2,7 @@
 // A per-visitor brake on the routes that create Stripe objects, so a script can't flood the
 // test account. In memory, so per instance: a brake, not a wall (like the plan limit).
 const hits = new Map();
-function tooMany(req, name, perHour) {
+export function tooMany(req, name, perHour) {
   if (!perHour) return false;
   const ip = String(req?.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
   if (!ip) return false; // local runs and tests have no forwarded address
