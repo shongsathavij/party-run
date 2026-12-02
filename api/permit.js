@@ -25,4 +25,4 @@ export default post(async ({ items, budget, askOver, partyDate, wallet }) => {
   const perm = { ...permissionFor(lines, { budget: cap, askOver, partyDate: date }), wallet: cleanWallet(wallet) };
   const sealed = seal(perm);
   return { ...sealed, perm: JSON.parse(sealed.permission) };
-});
+}, { name: 'permit', perHour: 60 });

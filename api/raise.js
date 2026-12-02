@@ -14,4 +14,4 @@ export default post(async ({ permission, signature, store, newCap }) => {
   const next = raise(perm, store, newCap); // throws if it would pass the budget
   const sealed = seal(next);
   return { ...sealed, perm: JSON.parse(sealed.permission) };
-});
+}, { name: 'raise', perHour: 60 });

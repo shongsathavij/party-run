@@ -13,20 +13,20 @@ const run = async (name, body) => {
   return { code, ...out };
 };
 
-const today = '2026-11-18';
+const today = '2027-01-20';
 const STORES_TEST = ['brickyard'];
-const REAL = "Lego-themed 5th birthday in our backyard on Dec 5, 10am to noon, for 6-10 kids ages 2 to 5. We'd love a bounce house and a piñata. Under $600.";
+const REAL = "Lego-themed 5th birthday in our backyard on Feb 6, 10am to noon, for 6-10 kids ages 2 to 5. We'd love a bounce house and a piñata. Under $600.";
 
 // 1. The agent's cart
 const plan = await run('plan', { prompt: REAL, today });
 assert.equal(plan.code, 200, plan.error);
 const c = plan.cart;
-assert.equal(c.partyDate, '2026-12-05');
+assert.equal(c.partyDate, '2027-02-06');
 assert.equal(c.kids, 10);
 assert.equal(c.budget, 60000);
 assert.ok(c.total <= 60000, `total ${c.total}`);
 const ids = c.items.map((i) => i.id);
-assert.ok(!ids.includes('bb-brick-13'), 'picked the bounce house booked on Dec 5');
+assert.ok(!ids.includes('bb-brick-13'), 'picked the bounce house booked on Feb 6');
 assert.ok(ids.includes('cm-lucky'), 'should swap to a real rental that is free that day');
 const bounce = c.items.find((i) => i.category === 'bounce');
 assert.ok(bounce.offTheme && bounce.needsOk, 'an off-theme bounce house they asked for needs their OK');
@@ -103,10 +103,10 @@ const rf = await run('refund', { permission: p.permission, signature: p.signatur
 assert.equal(rf.status, 'refunded');
 
 // 7. Other requests
-const plain = await run('plan', { prompt: 'Birthday party for 8 kids on Jan 17', today });
-assert.equal(plain.cart.partyDate, '2027-01-17');
+const plain = await run('plan', { prompt: 'Birthday party for 8 kids on Mar 13', today });
+assert.equal(plain.cart.partyDate, '2027-03-13');
 assert.ok(!plain.cart.items.some((i) => i.category === 'bounce'), 'no bounce house unless asked');
-const tight = await run('plan', { prompt: 'Lego party Dec 5 for 10 kids with a bounce house, under $300', today });
+const tight = await run('plan', { prompt: 'Lego party Feb 6 for 10 kids with a bounce house, under $300', today });
 assert.ok(tight.cart.total <= 30000 || tight.cart.unmet.length, 'over budget without saying so');
 console.log('tight budget:', `$${tight.cart.total / 100}`, tight.cart.unmet);
 
@@ -126,11 +126,11 @@ assert.equal(hike.hood.decidedBy, 'simulator');
 assert.equal(hike.hood.asked - hike.hood.cap, 2000);
 
 // 10. The rental falls through: find another bounce house from a different store, within what's left
-const alt = await run('replace', { category: 'bounce', partyDate: '2026-12-05', excludeStores: ['cm-events'], maxCents: 60000 - 19078, theme: 'brick' });
+const alt = await run('replace', { category: 'bounce', partyDate: '2027-02-06', excludeStores: ['cm-events'], maxCents: 60000 - 19078, theme: 'brick' });
 assert.equal(alt.item.store, 'la-inflatables');
 assert.ok(alt.item.offTheme);
 assert.ok(!STORES_TEST.includes(alt.item.store), 'never the made-up test store');
-const none = await run('replace', { category: 'bounce', partyDate: '2026-12-05', excludeStores: ['cm-events'], maxCents: 10000 });
+const none = await run('replace', { category: 'bounce', partyDate: '2027-02-06', excludeStores: ['cm-events'], maxCents: 10000 });
 assert.equal(none.item, null);
 assert.match(none.why, /left in your budget/);
 
@@ -160,14 +160,14 @@ assert.equal(c.little, true);
 const noPinata = { ...c, items: c.items.filter((i) => i.category !== 'pinata') };
 const added = await run('edit', { prompt: REAL, today, cart: noPinata, add: 'pinata' });
 assert.ok(added.ok && added.cart.items.some((i) => i.id === 'mi-pinata'), 'adds the pull-string piñata');
-const otherPull = await run('replace', { category: 'pinata', partyDate: '2026-12-05', excludeStores: ['michaels'], maxCents: 30000, theme: 'brick', little: true });
+const otherPull = await run('replace', { category: 'pinata', partyDate: '2027-02-06', excludeStores: ['michaels'], maxCents: 30000, theme: 'brick', little: true });
 assert.equal(otherPull.item.id, 'wm-pinata-pull', 'the other pull-string piñata');
-const altPinata = await run('replace', { category: 'pinata', partyDate: '2026-12-05', excludeStores: ['michaels', 'walmart'], maxCents: 30000, theme: 'brick', little: true });
+const altPinata = await run('replace', { category: 'pinata', partyDate: '2027-02-06', excludeStores: ['michaels', 'walmart'], maxCents: 30000, theme: 'brick', little: true });
 assert.equal(altPinata.item, null, 'nothing else to offer');
 // Never a bat piñata with 2-year-olds: the only bat piñata (Walmart) is never picked while kids are little.
-const littlePick = await run('replace', { category: 'pinata', partyDate: '2026-12-05', excludeStores: [], maxCents: 30000, theme: 'brick', little: true });
+const littlePick = await run('replace', { category: 'pinata', partyDate: '2027-02-06', excludeStores: [], maxCents: 30000, theme: 'brick', little: true });
 assert.notEqual(littlePick.item?.id, 'wm-pinata-5', 'never a bat piñata with 2-year-olds');
-const bigKids = await run('replace', { category: 'pinata', partyDate: '2026-12-05', excludeStores: ['michaels'], maxCents: 30000, theme: 'brick', little: false });
+const bigKids = await run('replace', { category: 'pinata', partyDate: '2027-02-06', excludeStores: ['michaels'], maxCents: 30000, theme: 'brick', little: false });
 assert.equal(bigKids.item.id, 'wm-pinata-5');
 
 // 12b. Other options: swap one item for another of the same kind. Rules only, checked like a new plan.

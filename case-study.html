@@ -600,6 +600,7 @@
           <tbody>
             <tr><td>Tax and delivery are estimates</td><td>Take them from each store's checkout, the way agentic checkout protocols return them from the address. The shape is already per store.</td></tr>
             <tr><td>Price changes after approval</td><td>Stop and ask (the raise flow exists): approve the new amount once, or skip the store.</td></tr>
+            <tr><td>Proving the parent tapped</td><td>In the demo, the check-with-me tap comes from the browser, so a script could send it. In production I'd tie it to the parent with a passkey. The caps don't depend on it: Stripe enforces them.</td></tr>
             <tr><td>A store cancels</td><td>Refund, say the party isn't complete, and offer the same kind of item elsewhere under a second, separate permission.</td></tr>
             <tr><td>Disputes</td><td>The receipt is the audit trail: what the parent approved, each pass and PaymentIntent, what the agent ignored. Liability between agent, parent and store still needs a policy.</td></tr>
             <tr><td>Listings that instruct the agent</td><td>Treat listings as data, report the instruction, and stop shopping at that store altogether.</td></tr>

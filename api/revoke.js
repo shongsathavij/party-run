@@ -10,4 +10,4 @@ export default post(async ({ permits }) => {
   const ids = [...new Set(permits.map((p) => open(p?.permission, p?.signature).id))];
   await revoke(ids);
   return { ids, at: new Date().toISOString(), durable: durable() };
-});
+}, { name: 'revoke', perHour: 60 });

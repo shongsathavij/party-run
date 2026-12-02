@@ -1,6 +1,18 @@
 {
   "cleanUrls": true,
   "functions": {
-    "api/plan.js": { "maxDuration": 60 }
-  }
+    "api/plan.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/party",
+      "destination": "/"
+    },
+    {
+      "source": "/receipt",
+      "destination": "/"
+    }
+  ]
 }

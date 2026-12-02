@@ -45,7 +45,7 @@ http
       const mod = await import(pathToFileURL(file).href);
       return mod.default(req, wrap(res));
     }
-    let path = normalize(url.pathname === '/' ? '/index.html' : url.pathname).replace(/^(\.\.[/\\])+/, '');
+    let path = normalize(['/', '/party', '/receipt'].includes(url.pathname) ? '/index.html' : url.pathname).replace(/^(\.\.[/\\])+/, '');
     // Match Vercel's cleanUrls: /case-study serves case-study.html.
     if (!extname(path) && existsSync(join(root, `${path}.html`))) path = `${path}.html`;
     try {

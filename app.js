@@ -180,12 +180,14 @@ async function plan(e) {
   }
   $('#ask').hidden = true;
   $('#chat').hidden = false;
+  go('/party');
   $('#myRequest').textContent = text;
   $('#cartBot').hidden = true;
   thinking(true);
   try {
     const r = await api('/api/plan', { prompt: text, today: localISO(), plant: $('#trickText').value.trim() || undefined });
     thinking(false);
+    if (location.pathname !== '/party') return; // they went Back while it was planning
     state.cart = r.cart;
     state.mode = r.mode;
     state.trick = r.trick || null;
@@ -201,6 +203,7 @@ async function plan(e) {
     track('plan_error');
     $('#chat').hidden = true;
     $('#ask').hidden = false;
+    go('/', { replace: true });
     err.textContent = /fetch|network|load failed/i.test(ex.message) ? "Couldn't reach the agent. Try again?" : ex.message;
     err.hidden = false;
   }
@@ -845,7 +848,7 @@ async function cancelRental() {
   const b = $('#cancelRental');
   b.setAttribute('aria-busy', 'true');
   try {
-    const r = await api('/api/refund', { permission: state.permission, signature: state.signature, payment: p.payment });
+    const r = await api('/api/refund', { permits: state.permits, payment: p.payment });
     p.refunded = true;
     state.cancelUsed = true;
     candle(store, 'out');
@@ -984,7 +987,8 @@ async function findAnother(e) {
 
 // ---------- the success view: Party's on (the cake moonwalks), then the receipt ----------
 
-function openSuccess() {
+function openSuccess(e) {
+  if (!(e instanceof PopStateEvent)) go('/receipt');
   renderReceipt();
   const { held, net, miss } = verdict();
   const budget = budgetOf(state.cart);
@@ -1004,7 +1008,8 @@ function openSuccess() {
   if (complete) setTimeout(() => heroDance($('#successCake')), 450);
 }
 
-function closeSuccess() {
+function closeSuccess(e) {
+  if (!(e instanceof PopStateEvent)) go('/party');
   $('#success').hidden = true;
   $('main.layout').hidden = false;
   $('#ledger').scrollIntoView({ block: 'center' });
@@ -1126,7 +1131,7 @@ async function sendIssue(btn) {
   state.busy = true;
   btn.setAttribute('aria-busy', 'true');
   try {
-    const r = await api('/api/refund', { permission: state.permission, signature: state.signature, payment: p.payment });
+    const r = await api('/api/refund', { permits: state.permits, payment: p.payment });
     p.refunded = true;
     const why = REASONS[issue.reason].why;
     logEvent(store, { kind: 'refunded', amount: p.amount, refund: r.id, why });
@@ -1309,6 +1314,7 @@ function fitAsk() {
 
 function startOver() {
   if (state.busy) return;
+  go('/');
   $('#success').hidden = true;
   $('main.layout').hidden = false;
   focusRun(false);
@@ -1476,8 +1482,28 @@ function heroDance(el) {
   setTimeout(() => c.classList.remove(move), 2300);
 }
 
+// ---------- routes: / (home), /party (cart, go-ahead and run), /receipt ----------
+// Back and Forward move between the three without leaving the site. The run lives in memory,
+// so a reload, or a link to /party or /receipt, starts at home.
+let here = '/';
+function go(path, { replace = false } = {}) {
+  if (location.pathname !== path) history[replace ? 'replaceState' : 'pushState']({ path }, '', path);
+  here = path;
+}
+function onRoute(e) {
+  const p = location.pathname;
+  // Never leave mid-payment: put the page back where it was.
+  if (state.busy) { history.pushState({ path: here }, '', here); return; }
+  if (p === '/receipt' && state.approvedPerm) openSuccess(e);
+  else if (p === '/party' && state.cart) { if (!$('#success').hidden) closeSuccess(e); }
+  else { if ($('#ask').hidden || !$('#success').hidden) startOver(); go('/', { replace: true }); scrollTo(0, 0); return; }
+  here = p;
+}
+
 async function init() {
   bind();
+  if (location.pathname !== '/') history.replaceState({ path: '/' }, '', '/');
+  addEventListener('popstate', onRoute);
   track('visit');
   // The wordmark and the cake both go back to the start (the cake dances on its way). Not mid-payment.
   const home = (e) => {
