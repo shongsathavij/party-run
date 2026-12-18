@@ -383,7 +383,8 @@ function itemRow(i, theme) {
   const live = !state.locked;
   const opts = live ? optionsOf(i) : [];
   const open = state.opts === i.id;
-  const asking = live && i.needsOk && !state.decided[i.id];
+  // No separate flag box (Dec 18): the agent's note explains the swap, and a small tag marks it.
+  const asking = false;
   // From the catalog, not the agent's notes: the themed one really is booked that day.
   const booked = i.category === 'bounce' && PRODUCTS.some((p) => p.category === 'bounce' && p.themes.length && p.booked.includes(c.partyDate));
   const flag = asking
@@ -391,7 +392,7 @@ function itemRow(i, theme) {
         <p><b>Not ${esc(theme)}-themed.</b> ${booked ? `The ${esc(theme)}-themed one is booked ${esc(prettyDate(c.partyDate).replace(/^\w+, /, ''))}, so I picked this instead.` : `You asked for a ${esc(theme)}-themed party.`}</p>
         <div class="acts"><button class="ghost-btn sm" data-keep="${esc(i.id)}">Keep it</button>${opts.length ? `<button class="ghost-btn sm" data-opts="${esc(i.id)}" aria-expanded="${open}">See ${opts.length} other option${opts.length > 1 ? 's' : ''}</button>` : ''}<button class="link-btn sm" data-drop="${esc(i.id)}">Remove</button></div>
       </div>`
-    : i.offTheme && c.theme ? `<span class="tag">Not ${esc(theme)}-themed${state.decided[i.id] === 'kept' ? ' · you OK’d it' : ''}</span>` : '';
+    : i.offTheme && c.theme ? `<span class="tag">Not ${esc(theme)}-themed${booked ? ` · the ${esc(theme)} one is booked ${esc(prettyDate(c.partyDate).replace(/^\w+, /, ''))}` : ''}${state.decided[i.id] === 'kept' ? ' · you OK’d it' : ''}</span>` : '';
   const more = !live || asking ? ''
     : opts.length ? `<button class="link-btn more" data-opts="${esc(i.id)}" aria-expanded="${open}">${open ? 'Hide' : `${opts.length} other option${opts.length > 1 ? 's' : ''}`}</button>`
     : c.little && (i.category === 'favors' || i.category === 'pinata') ? `<span class="none">The only one here that's safe for 2-year-olds.</span>` : '';
