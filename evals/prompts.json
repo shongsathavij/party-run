@@ -10,8 +10,7 @@
    "has": [
     "bounce",
     "pinata",
-    "cake",
-    "favors"
+    "cake"
    ],
    "noSmallParts": true,
    "swapNote": true
@@ -61,7 +60,6 @@
    "budget": 60000,
    "has": [
     "cake",
-    "favors",
     "pinata"
    ],
    "noSmallParts": true

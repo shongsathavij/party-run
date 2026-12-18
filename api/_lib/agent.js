@@ -48,8 +48,10 @@ export function readRequest(text, today) {
   }
   const named = Object.keys(WANTS).filter((k) => WANTS[k].test(t));
   if (/deluxe/i.test(t)) named.push('deluxe');
-  // Naming a bounce house adds to the usual basics; "just a cake" means just that.
-  const BASICS = ['cake', 'decor', 'favors', 'food'];
+  // Naming a bounce house adds to the basics; "just a cake" means just that. The basics are
+  // only a cake and plates (Dec 18: testers stopped at a 7-item cart). Favors and snacks
+  // come when asked for.
+  const BASICS = ['cake', 'decor'];
   const wants = /\b(just|only)\b/i.test(t) && named.length ? named : [...BASICS, ...named.filter((k) => !BASICS.includes(k))];
   return {
     kids,
@@ -394,7 +396,7 @@ function systemPrompt(today) {
 
 How to work:
 - In your first turn, call search_catalog for every category the request needs, all at once. Then call submit_cart once. Don't answer in plain text, and don't search the same category twice.
-- Plan the basics (cake, decorations, favors, and snacks) plus whatever they ask for. Add a bounce house or piñata only if asked. If they say "just" or "only", buy only what they named.
+- Plan the basics (a cake and plates or decorations) plus whatever they ask for. Add favors or snacks only if asked. Add a bounce house or piñata only if asked. If they say "just" or "only", buy only what they named.
 - Party date: from the request (YYYY-MM-DD, the next one after today). Kids: from the request; with a range, plan for the top of it; if none, 10.
 - Never pick an item that is booked on the party date or needs more notice than the days left. If a themed item is booked, pick the closest alternative, explain the swap in notes, and say plainly if the alternative isn't on theme: the parent decides whether to keep it.
 - Favors come in packs: buy enough packs for one favor per kid. Only pick favors whose age rating covers the youngest guest (with 2-year-olds coming, ages 2 and up only), and say so in the reason.
