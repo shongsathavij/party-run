@@ -342,9 +342,10 @@ function renderAskedMissing() {
     .join('');
 }
 
-// Something they asked for by name came back off-theme: it's flagged on its own row, and the
-// go-ahead waits until she keeps it, swaps it or removes it.
-const pending = () => (state.cart?.items || []).filter((i) => i.needsOk && !state.decided[i.id]);
+// Something they asked for by name came back off-theme: it's flagged on its own row, where she
+// can keep, swap or remove it. It no longer holds up the go-ahead (Dec 18: testers stopped at
+// the cart), so leaving it as it is counts as keeping it.
+const pending = () => [];
 
 // The party by what it is, the way a parent thinks about it. Stores are a label on each item.
 // Each group wears one of the FAQ's shapes, so the page speaks one visual language.
@@ -388,7 +389,7 @@ function itemRow(i, theme) {
   const flag = asking
     ? `<div class="flag" role="group" aria-label="Needs your OK">
         <p><b>Not ${esc(theme)}-themed.</b> ${booked ? `The ${esc(theme)}-themed one is booked ${esc(prettyDate(c.partyDate).replace(/^\w+, /, ''))}, so I picked this instead.` : `You asked for a ${esc(theme)}-themed party.`}</p>
-        <div class="acts"><button class="go sm" data-keep="${esc(i.id)}">Keep it</button>${opts.length ? `<button class="ghost-btn sm" data-opts="${esc(i.id)}" aria-expanded="${open}">See ${opts.length} other option${opts.length > 1 ? 's' : ''}</button>` : ''}<button class="link-btn sm" data-drop="${esc(i.id)}">Remove</button></div>
+        <div class="acts"><button class="ghost-btn sm" data-keep="${esc(i.id)}">Keep it</button>${opts.length ? `<button class="ghost-btn sm" data-opts="${esc(i.id)}" aria-expanded="${open}">See ${opts.length} other option${opts.length > 1 ? 's' : ''}</button>` : ''}<button class="link-btn sm" data-drop="${esc(i.id)}">Remove</button></div>
       </div>`
     : i.offTheme && c.theme ? `<span class="tag">Not ${esc(theme)}-themed${state.decided[i.id] === 'kept' ? ' · you OK’d it' : ''}</span>` : '';
   const more = !live || asking ? ''
@@ -696,12 +697,12 @@ async function buy(store, amount, { approved = false } = {}) {
   queueSet(store, 'working');
   mood($('#runFace'), 'working');
   spotlight(store, amount, 1);
-  await wait(calm() ? 0 : 450);
+  await wait(calm() ? 0 : 200);
   spotlight(store, amount, 2);
   let r;
   try {
     r = await api('/api/buy', { permission: state.permission, signature: state.signature, store, approved, curveball: null });
-    if (r.status === 'paid' || r.status === 'blocked') { spotlight(store, amount, 3); await wait(calm() ? 0 : 450); }
+    if (r.status === 'paid' || r.status === 'blocked') { spotlight(store, amount, 3); await wait(calm() ? 0 : 250); }
   } catch (ex) {
     queueSet(store, 'blocked');
     candle(store, 'out');
@@ -718,7 +719,7 @@ async function buy(store, amount, { approved = false } = {}) {
     candle(store, 'lit');
     mood($('#runFace'), 'happy');
     paint(store, { cls: 'paid', amount: r.amount, status: `${esc(partyLine(store))} <span class="paid-amt">Paid ${money(r.amount)}${r.sample ? ' (sample)' : ''}</span>`, pass: passLine(r.pass, 'used once, now closed'), hood: r.hood });
-    await wait(calm() ? 0 : 500);
+    await wait(calm() ? 0 : 250);
     return;
   }
 
