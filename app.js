@@ -436,7 +436,9 @@ function fallbackLine(f) {
   const why = f?.why ? ` (${f.why.replace(/\.$/, '')})` : '';
   if (f?.kind === 'error') return `The AI agent couldn't be reached${why}, so this cart is from the rules-based agent.`;
   if (f?.kind === 'no_cart') return 'The AI agent never handed in a cart, so this one is from the rules-based agent.';
-  return `Claude's cart didn't pass our checks twice${why}, so this one is from the rules-based agent.`;
+  // Parent-facing: the first sentence of the rule that failed, not the note sent back to the model.
+  const rule = f?.why ? f.why.split(/(?<=\.)\s/)[0].replace(/\.$/, '') : '';
+  return `Claude's cart broke one of our rules twice${rule ? `: ${rule}` : ''}. Our code caught it, so the rules-based agent planned this one.`;
 }
 
 // What happened to the visitor's planted text, one layer at a time.
