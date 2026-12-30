@@ -4,7 +4,7 @@
 
 export const EVENTS = [
   'visit', // the page loaded
-  'plan', 'plan_error', // a cart came back, or the request failed
+  'plan', 'plan_error', 'plan_retry', // a cart came back, the request failed, or a dropped one was retried
   'mode_claude', 'mode_fallback', 'mode_rules', 'mode_limited', // who planned: Claude, rules after Claude failed, rules with no key, rules past the visitor limit
   'trick_tried', 'trick_caught', // a visitor planted text; the agent reported it
   'edited', 'swapped', 'qty_changed', 'added', // changes before approval: worded, swap, + / -, add a missing thing

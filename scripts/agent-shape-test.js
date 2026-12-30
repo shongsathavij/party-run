@@ -188,4 +188,46 @@ assert.ok(k.cart.items.some((i) => i.id === 'mi-pinata') && !k.cart.items.some((
   assert.ok(!/brickyard/i.test(v.cart.summary), v.cart.summary);
 }
 
+// A blip gets one quiet retry; a real refusal (a bad key, the spend limit) doesn't.
+{
+  const { callAnthropic } = await import('../api/_lib/agent.js');
+  const real = globalThis.fetch;
+  const script = (...steps) => { let n = 0; globalThis.fetch = async () => { const s = steps[n++]; if (s instanceof Error) throw s; return new Response(JSON.stringify(s.body || {}), { status: s.status }); }; return () => n; };
+  let calls = script({ status: 529, body: { error: { message: 'Overloaded' } } }, { status: 200, body: { ok: 1 } });
+  assert.equal((await callAnthropic({}, 'k')).ok, 1);
+  assert.equal(calls(), 2, 'overloaded: tried again');
+  calls = script(new TypeError('fetch failed'), { status: 200, body: { ok: 1 } });
+  assert.equal((await callAnthropic({}, 'k')).ok, 1, 'dropped connection: tried again');
+  calls = script({ status: 401, body: { error: { message: 'invalid x-api-key' } } });
+  await assert.rejects(callAnthropic({}, 'k'), /invalid x-api-key/);
+  assert.equal(calls(), 1, 'a bad key is not retried');
+  calls = script({ status: 500 }, { status: 500 });
+  await assert.rejects(callAnthropic({}, 'k'), /500/);
+  assert.equal(calls(), 2, 'one retry, not more');
+  globalThis.fetch = real;
+}
+
+// "Ask for a change" really reaches Claude when there's a key (it once never did, and the rules answered silently).
+{
+  const { rulesAgent } = await import('../api/_lib/agent.js');
+  const edit = (await import('../api/edit.js')).default;
+  const cart = rulesAgent(REAL, today, {}).cart;
+  const realFetch = globalThis.fetch, realKey = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY = 'test';
+  let asked = '';
+  globalThis.fetch = async (url, o) => {
+    asked = JSON.stringify(JSON.parse(o.body).messages);
+    return new Response(JSON.stringify({ usage: {}, content: [{ type: 'tool_use', id: 't1', name: 'submit_cart', input: {
+      summary: 'A party', party_date: cart.partyDate, kids: cart.kids, budget_dollars: 600, notes: ['The brick bounce house is booked.'], unmet: [], ignored: [],
+      items: cart.items.map((i) => ({ product_id: i.id === 'wf-vanilla-cake' ? 'wf-choc-cake' : i.id, qty: i.qty, reason: 'Fits the party.' })) } }] }), { status: 200 });
+  };
+  let out; const res = { status: () => res, setHeader() {}, json: (b) => { out = b; } };
+  await edit({ method: 'POST', headers: {}, body: { prompt: REAL, today, cart, change: 'make the cake chocolate' } }, res);
+  globalThis.fetch = realFetch;
+  if (realKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = realKey;
+  assert.match(asked, /make the cake chocolate/, 'the change was sent to Claude');
+  assert.equal(out.mode, 'claude');
+  assert.ok(out.cart.items.some((i) => i.id === 'wf-choc-cake'), 'and the change was made');
+}
+
 console.log('Agent tool-loop checks passed.');

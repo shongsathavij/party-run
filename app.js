@@ -168,6 +168,9 @@ function thinking(on) {
   thinkTimer = setInterval(() => { n = (n + 1) % THINKING.length; show(); }, 1600);
 }
 
+// What browsers say when a request never got an answer (Chrome, Firefox, Safari).
+const OFFLINE = /fetch|network|load failed/i;
+
 async function plan(e) {
   e.preventDefault();
   const text = $('#askText').value.trim();
@@ -185,7 +188,15 @@ async function plan(e) {
   $('#cartBot').hidden = true;
   thinking(true);
   try {
-    const r = await api('/api/plan', { prompt: text, today: localISO(), plant: $('#trickText').value.trim() || undefined });
+    const ask = () => api('/api/plan', { prompt: text, today: localISO(), plant: $('#trickText').value.trim() || undefined });
+    // A dropped connection gets one quiet retry while the agent keeps thinking. Planning buys
+    // nothing, so asking twice is safe (never do this for a purchase).
+    const r = await ask().catch(async (ex) => {
+      if (!OFFLINE.test(ex.message) || location.pathname !== '/party') throw ex;
+      track('plan_retry');
+      await new Promise((ok) => setTimeout(ok, 800));
+      return ask();
+    });
     thinking(false);
     if (location.pathname !== '/party') return; // they went Back while it was planning
     state.cart = r.cart;
@@ -204,16 +215,27 @@ async function plan(e) {
     $('#chat').hidden = true;
     $('#ask').hidden = false;
     go('/', { replace: true });
-    err.textContent = /fetch|network|load failed/i.test(ex.message) ? "Couldn't reach the agent. Try again?" : ex.message;
+    err.textContent = OFFLINE.test(ex.message) ? "Couldn't reach the agent. Try again?" : ex.message;
     err.hidden = false;
   }
 }
 
 // ---------- the cart ----------
 
+// The request sits right above, so the headline says what's new: what the agent found and how it
+// fits the budget. Made in code from the cart, so the numbers are always right.
+function headline(c) {
+  const n = c.items.length;
+  if (!n) return c.summary || `A party for ${c.kids} kids.`;
+  const stores = new Set(c.items.map((i) => i.store)).size;
+  const all = !c.unmet.length && !askedMissing().length;
+  const left = c.budget ? Math.floor((c.budget - c.total) / 100) : 0;
+  return `${all ? 'Found it all: ' : 'Found '}${n} thing${n > 1 ? 's' : ''} from ${stores} store${stores > 1 ? 's' : ''}${left > 0 ? `, about $${left} under budget` : ''}.`;
+}
+
 function renderCart() {
   const c = state.cart;
-  $('#cartSummary').textContent = c.summary || `A party for ${c.kids} kids.`;
+  $('#cartSummary').textContent = headline(c);
   mood($('#cartFace'), c.ignored.length ? 'wink' : 'happy');
   // The agent's reasoning is there when she wants it, not in her way.
   $('#moreNotes').hidden = !c.notes.length;
@@ -436,7 +458,9 @@ function fallbackLine(f) {
   const why = f?.why ? ` (${f.why.replace(/\.$/, '')})` : '';
   if (f?.kind === 'error') return `The AI agent couldn't be reached${why}, so this cart is from the rules-based agent.`;
   if (f?.kind === 'no_cart') return 'The AI agent never handed in a cart, so this one is from the rules-based agent.';
-  return `Claude's cart didn't pass our checks twice${why}, so this one is from the rules-based agent.`;
+  // Parent-facing: the first sentence of the rule that failed, not the note sent back to the model.
+  const rule = f?.why ? f.why.split(/(?<=\.)\s/)[0].replace(/\.$/, '') : '';
+  return `Claude's cart broke one of our rules twice${rule ? `: ${rule}` : ''}. Our code caught it, so the rules-based agent planned this one.`;
 }
 
 // What happened to the visitor's planted text, one layer at a time.

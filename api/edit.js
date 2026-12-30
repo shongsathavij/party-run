@@ -3,7 +3,7 @@
 //  - change: the parent's words ("make the cake chocolate"). Claude when it's on, rules when it isn't.
 // Either way the new cart is rebuilt from the catalog and checked like a fresh plan. Nothing is
 // bought here, and any approved permission no longer matches, so the parent approves again.
-import { claudeAgent, rulesEdit, rebuild, diffCarts, flagTheme, readRequest, safetyProblems } from './_lib/agent.js';
+import { claudeAgent, callAnthropic, PLAN_MS, rulesEdit, rebuild, diffCarts, flagTheme, readRequest, safetyProblems } from './_lib/agent.js';
 import { pickFor } from './_lib/pick.js';
 import { checkCart, dollars } from '../lib/rules.js';
 import { byId } from '../lib/catalog.js';
@@ -52,7 +52,9 @@ export default post(async ({ prompt, today: day, cart: raw, set, change, add, sw
     if (words.length < 2) throw fail('Say what to change, like "two cakes" or "no piñata".');
     const live = Boolean(process.env.ANTHROPIC_API_KEY);
     if (live && allowClaude(req)) {
-      const r = await claudeAgent(text, today, { edit: { cart, change: words } }).catch((e) => ({ mode: 'fallback', why: [e.message] }));
+      const until = Date.now() + PLAN_MS;
+      const r = await claudeAgent(text, today, { call: (b) => callAnthropic(b, process.env.ANTHROPIC_API_KEY, until), edit: { cart, change: words } }).catch((e) => ({ mode: 'fallback', why: [e.message] }));
+      if (r.mode !== 'claude') console.log(`[edit] Claude didn't make this change: ${String(r.why?.[0] || r.mode).slice(0, 80)}`);
       usage = r.usage || null;
       if (r.mode === 'claude') {
         next = rebuild(cart, r.cart.items.map((i) => ({ id: i.id, qty: i.qty, reason: i.reason })), { notes: r.cart.notes, unmet: r.cart.unmet, budget: r.cart.budget ?? cart.budget });
